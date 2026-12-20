@@ -51,7 +51,7 @@ const COMPACT_CONTENT_GAP_PX = 6;
 const STATE_APPEARANCE: Record<VoicePillState, string> = {
   idle: "border-hover bg-surface-secondary text-secondary dark:border-default/50",
   hover: "border-hover bg-surface-tertiary text-primary",
-  recording: "border-hover bg-surface-secondary text-primary",
+  recording: "border-black bg-black text-white",
   processing: "border-default/60 bg-surface-secondary text-primary/70",
   thinking: "border-default/60 bg-surface-secondary text-primary",
   unavailable: "border-default/60 bg-surface-secondary text-secondary",

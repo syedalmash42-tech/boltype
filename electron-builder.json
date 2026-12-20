@@ -1,11 +1,11 @@
 {
-  "appId": "com.gizmolabs.openwhispr",
+  "appId": "com.boltype.app",
   "afterPack": "scripts/afterPack.js",
   "afterSign": "scripts/afterSign.js",
   "extraMetadata": {
     "windowsTrayIdentity": true
   },
-  "productName": "OpenWhispr",
+  "productName": "BolType",
   "protocols": {
     "name": "OpenWhispr Protocol",
     "schemes": ["openwhispr"]

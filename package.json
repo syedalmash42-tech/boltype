@@ -1,7 +1,7 @@
 {
-  "name": "open-whispr",
-  "version": "1.12.7",
-  "description": "A desktop dictation application using whisper.cpp for speech-to-text transcription",
+  "name": "boltype",
+  "version": "1.0.0",
+  "description": "BolType \u2014 free voice dictation for Windows. Hold a shortcut, speak Hinglish, text lands at your cursor. Based on OpenWhispr (MIT).",
   "main": "main.js",
   "private": true,
   "engines": {

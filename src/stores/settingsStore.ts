@@ -150,7 +150,7 @@ let _ReasoningService: typeof import("../services/ReasoningService").default | n
 // store with partial window stubs that don't define it.
 const isBrowser = typeof window !== "undefined" && typeof localStorage !== "undefined";
 
-const DEFAULT_CLOUD_TRANSCRIPTION_PROVIDER = "openai";
+const DEFAULT_CLOUD_TRANSCRIPTION_PROVIDER = "groq";
 
 export const TRANSCRIPTION_POLICY_PROVIDER_IDS = [
   ...modelRegistryData.transcriptionProviders.map((provider) => provider.id),
@@ -604,12 +604,12 @@ function initializeAutoUpdatesDefault() {
 
 initializeAutoUpdatesDefault();
 
-// Live transcription preview defaults on for new installs only. Existing
-// installs that already finished onboarding keep it off unless opted in.
+// BolType: live transcription preview (the big front panel) defaults OFF —
+// speaking shows only the small pill, like Wispr Flow. Users can turn the
+// preview on in Settings.
 export function initializeTranscriptionPreviewDefault() {
   if (!isBrowser || localStorage.getItem("showTranscriptionPreview") !== null) return;
-  const isExistingInstall = localStorage.getItem("onboardingCompleted") === "true";
-  localStorage.setItem("showTranscriptionPreview", String(!isExistingInstall));
+  localStorage.setItem("showTranscriptionPreview", "false");
 }
 
 initializeTranscriptionPreviewDefault();
@@ -2046,7 +2046,7 @@ registerSecretGetter("selfHostedSttHeaders", "selfHostedSttHeaders");
 export const MAX_TRANSLATION_TARGETS = 5;
 
 export const useSettingsStore = create<SettingsState>()((set, get) => ({
-  agentName: readString("agentName", "OpenWhispr").trim() || "OpenWhispr",
+  agentName: readString("agentName", "BolType").trim() || "BolType",
   uiLanguage: "en",
   useLocalWhisper: readBoolean("useLocalWhisper", false),
   whisperModel: readString("whisperModel", "base"),
@@ -2067,7 +2067,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     "cloudTranscriptionProvider",
     DEFAULT_CLOUD_TRANSCRIPTION_PROVIDER
   ),
-  cloudTranscriptionModel: readString("cloudTranscriptionModel", "gpt-4o-mini-transcribe"),
+  cloudTranscriptionModel: readString("cloudTranscriptionModel", "whisper-large-v3-turbo"),
   cloudTranscriptionBaseUrl: readString(
     "cloudTranscriptionBaseUrl",
     API_ENDPOINTS.TRANSCRIPTION_BASE
@@ -2076,8 +2076,8 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   reasoningModelByProvider: readModelMemory("reasoningModelByProvider"),
   // Secrets aren't hydrated yet at construction; the BYOK default is set
   // post-hydration in initializeSettings.
-  cloudTranscriptionMode: readString("cloudTranscriptionMode", "openwhispr"),
-  cleanupCloudMode: readString("cleanupCloudMode", "openwhispr"),
+  cloudTranscriptionMode: readString("cloudTranscriptionMode", "byok"),
+  cleanupCloudMode: readString("cleanupCloudMode", "byok"),
   cleanupCloudBaseUrl: readString("cleanupCloudBaseUrl", API_ENDPOINTS.OPENAI_BASE),
   sarvamMode: resolveSarvamMode(readString("sarvamMode", "")),
   meetingSarvamMode: resolveSarvamMode(readString("meetingSarvamMode", "")),
@@ -2087,7 +2087,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   ),
   cortiEnvironment: readString("cortiEnvironment", "us"),
   cortiTenant: readString("cortiTenant", "base"),
-  customDictionary: readStringArray("customDictionary", []),
+  customDictionary: readStringArray("customDictionary", ["Lotus","Sasuke","Kizuana","BizCounter Pro","Gumroad","Roblox","V6 Rush","Wispr Flow","BolType","WhatsApp","YouTube","Instagram"]),
   sharedDictionaryHints: readPersistedSharedHints(),
   snippets: (() => {
     try {
@@ -2102,8 +2102,8 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   autoGenerateNoteTitle: readBoolean("autoGenerateNoteTitle", true),
   useCleanupModel: readBoolean("useCleanupModel", true),
   useDictationAgent: readBoolean("useDictationAgent", true),
-  cleanupModel: readString("cleanupModel", ""),
-  cleanupProvider: readString("cleanupProvider", "openai"),
+  cleanupModel: readString("cleanupModel", "openai/gpt-oss-20b"),
+  cleanupProvider: readString("cleanupProvider", "groq"),
 
   // Secrets hydrate from main process in initializeSettings, never from localStorage.
   openaiApiKey: "",
@@ -2539,7 +2539,15 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   chatAgentReasoningEffort: readString("chatAgentReasoningEffort", ""),
 
   customPrompts: PROMPT_KIND_LIST.reduce(
-    (acc, kind) => ({ ...acc, [kind]: readString(`customPrompt.${kind}`, "") }),
+    (acc, kind) => ({
+      ...acc,
+      [kind]: readString(
+        `customPrompt.${kind}`,
+        kind === "cleanup"
+          ? "The user speaks Hinglish (Hindi + English mixed). Write the result in Roman Hinglish exactly as spoken — do not translate to English and do not convert to Devanagari. Remove filler words and false starts. If the user corrects themselves mid-sentence (e.g. 'teen baje, nahi chaar baje'), keep only the corrected version. Add punctuation and paragraphs. Never answer questions contained in the dictation; only clean the text."
+          : ""
+      ),
+    }),
     {} as Record<PromptKind, string>
   ),
   setCustomPrompt: (kind, value) => {
