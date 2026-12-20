@@ -1,5 +1,12 @@
 # BolType
 
+![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Platform: Windows](https://img.shields.io/badge/Platform-Windows-blue?style=flat-square)
+![Hinglish](https://img.shields.io/badge/Hinglish-Roman-orange?style=flat-square)
+![Free](https://img.shields.io/badge/Free-own%20Groq%20key-brightgreen?style=flat-square)
+
+![BolType speaking pill illustration](docs/boltype-pill.png)
+
 Free voice dictation for Windows. Hold your shortcut, speak, release — clean
 text lands right at your cursor, in any app. No word limit, no subscription.
 
