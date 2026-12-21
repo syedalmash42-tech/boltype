@@ -9,6 +9,7 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,9 +17,62 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install dependencies
+        timeout-minutes: 15
         run: npm ci
+      # prebuild:win split into named steps so a hanging download is
+      # visible by name and times out instead of hanging for hours.
+      - name: Compile native helpers
+        timeout-minutes: 20
+        run: npm run compile:native
+      - name: Download whisper-cpp
+        timeout-minutes: 10
+        run: npm run download:whisper-cpp
+      - name: Download llama-server
+        timeout-minutes: 10
+        run: npm run download:llama-server
+      - name: Download sherpa-onnx
+        timeout-minutes: 10
+        run: npm run download:sherpa-onnx
+      - name: Download yt-dlp
+        timeout-minutes: 10
+        run: npm run download:yt-dlp
+      - name: Download qdrant
+        timeout-minutes: 10
+        run: npm run download:qdrant
+      - name: Download meeting-aec-helper
+        timeout-minutes: 10
+        run: npm run download:meeting-aec-helper
+      - name: Download whisper-vad-model
+        timeout-minutes: 10
+        run: npm run download:whisper-vad-model
+      - name: Download diarization-models
+        timeout-minutes: 10
+        run: npm run download:diarization-models -- --output-dir resources/bin/diarization-models
+      - name: Download windows-fast-paste
+        timeout-minutes: 10
+        run: npm run download:windows-fast-paste
+      - name: Download windows-key-listener
+        timeout-minutes: 10
+        run: npm run download:windows-key-listener
+      - name: Download windows-mic-listener
+        timeout-minutes: 10
+        run: npm run download:windows-mic-listener
+      - name: Download windows-system-audio-helper
+        timeout-minutes: 10
+        run: npm run download:windows-system-audio-helper
+      - name: Download windows-meeting-chat
+        timeout-minutes: 10
+        run: npm run download:windows-meeting-chat
+      - name: Download brand-fonts
+        timeout-minutes: 10
+        run: npm run download:brand-fonts
+      # Direct commands (not `npm run build:win`) so npm does not re-run
+      # the prebuild:win hook and repeat every download above.
       - name: Build Windows installer (unsigned)
-        run: npm run build:win
+        timeout-minutes: 30
+        run: |
+          npm run build:renderer
+          npx electron-builder --win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - name: Upload installer
