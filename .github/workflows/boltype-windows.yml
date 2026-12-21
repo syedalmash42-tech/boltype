@@ -9,7 +9,7 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,7 +69,7 @@ jobs:
       # Direct commands (not `npm run build:win`) so npm does not re-run
       # the prebuild:win hook and repeat every download above.
       - name: Build Windows installer (unsigned)
-        timeout-minutes: 30
+        timeout-minutes: 120
         run: |
           npm run build:renderer
           npx electron-builder --win
