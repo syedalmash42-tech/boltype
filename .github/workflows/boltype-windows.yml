@@ -9,7 +9,7 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,13 +68,20 @@ jobs:
         run: npm run download:brand-fonts
       # Direct commands (not `npm run build:win`) so npm does not re-run
       # the prebuild:win hook and repeat every download above.
+      - name: Build renderer
+        timeout-minutes: 20
+        run: npm run build:renderer
+      # MUST use unsigned config: default electron-builder.json has
+      # win.forceCodeSigning=true + Azure signing (OpenWhispr account),
+      # which hangs waiting for signing credentials we do not have.
+      # electron-builder.unsigned-win.json nulls azureSignOptions and
+      # sets forceCodeSigning=false (same as upstream PR builds).
       - name: Build Windows installer (unsigned)
-        timeout-minutes: 120
-        run: |
-          npm run build:renderer
-          npx electron-builder --win
+        timeout-minutes: 60
+        run: npx electron-builder --win --publish never --config electron-builder.unsigned-win.json
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          DEBUG: electron-builder
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
